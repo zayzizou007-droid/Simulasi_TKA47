@@ -905,6 +905,28 @@
               </div>
             </div>
 
+            <!-- Bar Kroscek Total Bobot Nilai Skala 100 (Acuan Kemendikbud) -->
+            <div id="admin-score-audit-bar" class="bg-white rounded-2xl border-2 border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div id="admin-score-audit-num" class="w-11 h-11 rounded-xl bg-indigo-100 text-indigo-800 flex items-center justify-center font-extrabold text-sm shrink-0">100</div>
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Kroscek Total Bobot (Skala 100)</span>
+                    <span id="admin-score-audit-badge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-600 text-white">PAS 100 / 100 ✓</span>
+                  </div>
+                  <p id="admin-score-audit-desc" class="text-xs text-slate-600 mt-0.5">Bobot default Kemendikbud: PG (1x) : PGK MCMA (2x) : PGK Kategori B/S &amp; S/TS (3x) &rarr; Skala 100.</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="btn-admin-auto-kemendikbud" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">
+                  Auto Bobot Kemendikbud (100)
+                </button>
+                <button type="button" id="btn-admin-auto-equal" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                  Bagi Rata (100)
+                </button>
+              </div>
+            </div>
+
             <!-- Toolbar Pembuatan Soal Manual & Upload Excel di Dalam Paket Terpilih -->
             <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-3">
@@ -955,7 +977,7 @@
 
               <input type="hidden" id="edit-q-index" value="-1">
 
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
                 <div>
                   <label class="block text-xs font-bold text-slate-600 mb-1">Mata Pelajaran / Materi</label>
                   <input type="text" id="edit-q-subject" value="Bahasa Indonesia" placeholder="Bahasa Indonesia / Matematika" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
@@ -963,15 +985,19 @@
                 <div>
                   <label class="block text-xs font-bold text-slate-600 mb-1">Model / Tipe Soal</label>
                   <select id="edit-q-type" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-semibold">
-                    <option value="PG">1. PG - Pilihan Ganda (1 Jawaban)</option>
-                    <option value="PGK">2. PGK - Pilihan Ganda Kompleks (Banyak Jawaban)</option>
-                    <option value="BS">3a. PGK Kategori - Benar / Salah</option>
-                    <option value="STS">3b. PGK Kategori - Sesuai / Tidak Sesuai</option>
+                    <option value="PG">1. PG - Pilihan Ganda (1x)</option>
+                    <option value="PGK">2. PGK - Pilihan Ganda Kompleks (2x)</option>
+                    <option value="BS">3a. PGK Kategori - Benar / Salah (3x)</option>
+                    <option value="STS">3b. PGK Kategori - Sesuai / Tidak Sesuai (3x)</option>
                   </select>
                 </div>
                 <div>
                   <label id="edit-q-key-label" class="block text-xs font-bold text-slate-600 mb-1">Kunci Jawaban (Contoh: A)</label>
                   <input type="text" id="edit-q-key" placeholder="A" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold">
+                </div>
+                <div>
+                  <label for="edit-q-score" class="block text-xs font-bold text-indigo-700 mb-1">Bobot Nilai (Skala 100)</label>
+                  <input type="number" id="edit-q-score" step="0.1" min="0" max="100" value="5" class="w-full px-3 py-2 rounded-xl border-2 border-indigo-300 bg-indigo-50/40 text-sm font-extrabold text-indigo-950">
                 </div>
               </div>
 
@@ -1209,6 +1235,10 @@
                 <input type="checkbox" id="set-show-review" class="w-4 h-4 rounded text-indigo-700">
                 <span>Tampilkan menu <strong>Pembahasan Detail Setiap Soal</strong> setelah selesai (untuk belajar siswa)</span>
               </label>
+              <label class="flex items-center gap-3 text-sm text-slate-700 cursor-pointer">
+                <input type="checkbox" id="set-partial-category" class="w-4 h-4 rounded text-indigo-700">
+                <span>Aktifkan <strong>Skor Parsial (Politomus Kemendikbud)</strong> pada soal PGK Kategori B/S &amp; S/TS (benar sebagian tetap mendapat skor proporsional)</span>
+              </label>
             </div>
 
             <div class="pt-3 flex flex-wrap gap-3 justify-between border-t border-slate-200">
@@ -1376,7 +1406,9 @@ function normalizeQuestionItem_(q, defaultSubject, idx) {
       D: optImgs.D || ""
     },
     answer: q.answer || "A",
+    score: (q.score !== undefined && q.score !== "" && !isNaN(Number(q.score))) ? Number(q.score) : 0,
     explanation: q.explanation || q.pembahasan || "",
+    imagePrompt: q.imagePrompt || "",
     image: q.image || "",
     svg: q.svg || ""
   };
@@ -1583,6 +1615,7 @@ function doPost(e) {
           "D": ""
         },
         "answer": "A",
+        "score": 5,
         "explanation": "Jaring-jaring kubus yang benar memiliki 6 sisi persegi yang jika dilipat tidak saling tumpang tindih."
       }
     ]
@@ -1594,6 +1627,33 @@ function doPost(e) {
       // =========================================================================
       const OPTION_KEYS = ["A", "B", "C", "D"];
       const SUBJECT_LIST = ["Bahasa Indonesia", "Matematika"];
+      // Acuan Rasio Bobot Default Kemendikbud/Pusmendik (Kompleksitas Bentuk Soal)
+      const KEMENDIKBUD_RATIO = { PG: 1, PGK: 2, BS: 3, STS: 3 };
+
+      function round1(n) {
+        return Math.round((Number(n) || 0) * 10) / 10;
+      }
+
+      /** Distribusikan bobot soal ke Skala 100 (tepat 100.0) */
+      function distributePackageWeights(questions, mode = "kemendikbud") {
+        if (!Array.isArray(questions) || questions.length === 0) return;
+        const ratios = questions.map((q) => {
+          if (mode === "equal") return 1;
+          return KEMENDIKBUD_RATIO[normalizeQuestionType(q.type)] || 1;
+        });
+        const sumR = ratios.reduce((a, b) => a + b, 0);
+        if (sumR <= 0) return;
+        const exact = ratios.map((r) => (r / sumR) * 1000);
+        const floors = exact.map((v) => Math.floor(v));
+        let rem = 1000 - floors.reduce((a, b) => a + b, 0);
+        const order = exact.map((v, i) => ({ i, r: v - floors[i] })).sort((a, b) => b.r - a.r);
+        for (let k = 0; k < rem; k++) floors[order[k].i] += 1;
+        questions.forEach((q, i) => { q.score = floors[i] / 10; });
+      }
+
+      function getPackageTotalWeight(questions) {
+        return round1((questions || []).reduce((acc, q) => acc + (Number(q.score) || 0), 0));
+      }
 
       /** Tema warna menarik untuk masing-masing Mata Pelajaran */
       function getSubjectTheme(subject) {
@@ -1977,6 +2037,10 @@ function doPost(e) {
       ];
 
       function getDefaultPackages() {
+        const qBindo = JSON.parse(JSON.stringify(SAMPLE_BINDO_QUESTIONS));
+        const qMtk = JSON.parse(JSON.stringify(SAMPLE_MTK_QUESTIONS));
+        distributePackageWeights(qBindo, "kemendikbud");
+        distributePackageWeights(qMtk, "kemendikbud");
         return [
           {
             id: "pkg-bindo-1",
@@ -1984,7 +2048,7 @@ function doPost(e) {
             name: "Bahasa Indonesia 1",
             active: true,
             durationMinutes: 45,
-            questions: JSON.parse(JSON.stringify(SAMPLE_BINDO_QUESTIONS))
+            questions: qBindo
           },
           {
             id: "pkg-mtk-1",
@@ -1992,7 +2056,7 @@ function doPost(e) {
             name: "Matematika 1",
             active: true,
             durationMinutes: 45,
-            questions: JSON.parse(JSON.stringify(SAMPLE_MTK_QUESTIONS))
+            questions: qMtk
           }
         ];
       }
@@ -2009,6 +2073,7 @@ function doPost(e) {
         shuffleQuestions: false,
         showScoreToStudent: true,
         showReviewToStudent: true,
+        partialCategoryScore: false,
         adminPin: "123456",
         appsScriptUrl: "https://script.google.com/macros/s/AKfycbyrClWAflMUG1maM5rtsypplxFfmHg0G_2cbQ_Pv6USzYYhLeasNILJLQFuagx0WH3aIg/exec"
       };
@@ -2365,7 +2430,7 @@ function doPost(e) {
         ta.remove();
       }
 
-      function compressImageFile(file, maxWidth = 900, quality = 0.82) {
+      function compressImageFile(file, maxWidth = 600, quality = 0.74) {
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = (e) => {
@@ -2384,7 +2449,9 @@ function doPost(e) {
               ctx.fillStyle = "#ffffff";
               ctx.fillRect(0, 0, width, height);
               ctx.drawImage(img, 0, 0, width, height);
-              resolve(canvas.toDataURL("image/jpeg", quality));
+              let out = canvas.toDataURL("image/webp", quality);
+              if (!out.startsWith("data:image/webp")) out = canvas.toDataURL("image/jpeg", quality);
+              resolve(out);
             };
             img.onerror = reject;
             img.src = e.target.result;
@@ -3320,12 +3387,18 @@ function doPost(e) {
         let benar = 0;
         let salah = 0;
         let kosong = 0;
+        let totalEarnedScore = 0;
         const totalSoal = state.examQuestions.length;
+        const hasCustomWeights = getPackageTotalWeight(state.examQuestions) > 0;
+        const fallbackWeight = totalSoal > 0 ? (100 / totalSoal) : 0;
+        const usePartialCat = Boolean(state.settings.partialCategoryScore);
         const reviewItems = [];
 
         state.examQuestions.forEach((q, idx) => {
           const studentAns = state.answers[idx];
           const type = normalizeQuestionType(q.type);
+          const maxScore = hasCustomWeights ? (Number(q.score) || 0) : fallbackWeight;
+          let earned = 0;
           let status = "WRONG"; // CORRECT | WRONG | EMPTY
 
           if (isCategoryType(type)) {
@@ -3335,53 +3408,74 @@ function doPost(e) {
             if (filledKeys.length === 0) {
               kosong++;
               status = "EMPTY";
+              earned = 0;
             } else {
               const keyMap = parseCategoryAnswerMap(q.answer, type, activeKeys);
-              const allMatch = activeKeys.length > 0 && activeKeys.every((k) => {
+              let matchCount = 0;
+              activeKeys.forEach((k) => {
                 const expected = keyMap[k];
                 const actual = normalizeCategoryValue(ansObj[k], type);
-                return expected && actual === expected;
+                if (expected && actual === expected) matchCount++;
               });
-              if (allMatch) { benar++; status = "CORRECT"; }
-              else { salah++; status = "WRONG"; }
+              const allMatch = activeKeys.length > 0 && matchCount === activeKeys.length;
+              if (allMatch) {
+                benar++;
+                status = "CORRECT";
+                earned = maxScore;
+              } else {
+                salah++;
+                status = "WRONG";
+                earned = (usePartialCat && activeKeys.length > 0)
+                  ? round1((matchCount / activeKeys.length) * maxScore)
+                  : 0;
+              }
             }
           } else if (type === "PGK") {
             const rawKey = String(q.answer || "").toUpperCase().replace(/\s+/g, "");
             if (!Array.isArray(studentAns) || studentAns.length === 0) {
               kosong++;
               status = "EMPTY";
+              earned = 0;
             } else {
               const keyArr = rawKey.split(",").filter(Boolean).sort().join(",");
               const ansArr = [...studentAns].sort().join(",");
-              if (ansArr === keyArr) { benar++; status = "CORRECT"; }
-              else { salah++; status = "WRONG"; }
+              if (ansArr === keyArr) { benar++; status = "CORRECT"; earned = maxScore; }
+              else { salah++; status = "WRONG"; earned = 0; }
             }
           } else {
             const rawKey = String(q.answer || "").toUpperCase().replace(/\s+/g, "");
             if (studentAns === undefined || String(studentAns).trim() === "") {
               kosong++;
               status = "EMPTY";
+              earned = 0;
             } else if (String(studentAns).toUpperCase() === rawKey) {
               benar++;
               status = "CORRECT";
+              earned = maxScore;
             } else {
               salah++;
               status = "WRONG";
+              earned = 0;
             }
           }
 
+          totalEarnedScore += earned;
           reviewItems.push({
             index: idx,
             question: q,
             studentAnswer: studentAns,
-            status
+            status,
+            earnedScore: round1(earned),
+            maxScore: round1(maxScore)
           });
         });
 
         state.reviewItems = reviewItems;
         state.reviewFilter = "ALL";
 
-        const nilai = totalSoal > 0 ? Math.round((benar / totalSoal) * 100) : 0;
+        const nilai = hasCustomWeights
+          ? round1(totalEarnedScore)
+          : (totalSoal > 0 ? Math.round((benar / totalSoal) * 100) : 0);
         const durasiPengerjaan = formatDurationText(Date.now() - state.examStartTime);
         const detailPelanggaran = state.violations.length > 0
           ? state.violations.map((v) => `${v.ke}. [${v.waktu}] ${v.jenis}`).join(" | ")
@@ -3533,7 +3627,10 @@ function doPost(e) {
               <span class="px-2.5 py-0.5 rounded-lg bg-sky-100 text-sky-800 text-xs font-bold">${escapeHtml(q.subject || "-")}</span>
               <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold ${typeMeta.badgeClass}">${escapeHtml(typeMeta.shortLabel)}</span>
             </div>
-            <span class="px-3 py-1 rounded-full text-xs font-extrabold border ${statusMeta.badge}">${statusMeta.label}</span>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-indigo-100 text-indigo-900 border border-indigo-200">Skor: ${item.earnedScore ?? 0} / ${item.maxScore ?? 0}</span>
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold border ${statusMeta.badge}">${statusMeta.label}</span>
+            </div>
           `;
           card.appendChild(header);
 
@@ -4120,6 +4217,65 @@ function doPost(e) {
         openPackageWorkspace(e.target.value);
       });
 
+      function updateAdminScoreAuditBar(pkg) {
+        const questions = pkg?.questions || [];
+        const total = getPackageTotalWeight(questions);
+        const bar = $("admin-score-audit-bar");
+        const num = $("admin-score-audit-num");
+        const badge = $("admin-score-audit-badge");
+        const desc = $("admin-score-audit-desc");
+
+        if (questions.length === 0) {
+          bar.className = "bg-white rounded-2xl border-2 border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3";
+          num.className = "w-11 h-11 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center font-extrabold text-sm shrink-0";
+          num.textContent = "0";
+          badge.className = "px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700";
+          badge.textContent = "Belum ada soal";
+          desc.textContent = "Acuan Kemendikbud: PG (1x) : PGK MCMA (2x) : PGK Kategori (3x) → Skala 100.";
+        } else if (Math.abs(total - 100) < 0.05) {
+          bar.className = "bg-emerald-50/60 rounded-2xl border-2 border-emerald-400 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3";
+          num.className = "w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-sm shrink-0";
+          num.textContent = "100";
+          badge.className = "px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-600 text-white";
+          badge.textContent = "PAS 100 / 100 ✓";
+          desc.textContent = `Total bobot seluruh ${questions.length} soal pada paket ini sudah tepat 100.`;
+        } else if (total < 100) {
+          const diff = round1(100 - total);
+          bar.className = "bg-amber-50/70 rounded-2xl border-2 border-amber-400 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3";
+          num.className = "w-11 h-11 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-extrabold text-xs shrink-0";
+          num.textContent = total;
+          badge.className = "px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-400 text-slate-950";
+          badge.textContent = `KURANG ${diff} POIN (${total}/100)`;
+          desc.textContent = `Total bobot kurang ${diff} poin dari 100. Ubah angka bobot di kartu soal atau klik Auto Bobot Kemendikbud (100).`;
+        } else {
+          const diff = round1(total - 100);
+          bar.className = "bg-rose-50/70 rounded-2xl border-2 border-rose-400 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3";
+          num.className = "w-11 h-11 rounded-xl bg-rose-600 text-white flex items-center justify-center font-extrabold text-xs shrink-0";
+          num.textContent = total;
+          badge.className = "px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-600 text-white";
+          badge.textContent = `LEBIH ${diff} POIN (${total}/100)`;
+          desc.textContent = `Total bobot kelebihan ${diff} poin dari 100. Kurangi bobot soal atau klik Auto Bobot Kemendikbud (100).`;
+        }
+      }
+
+      $("btn-admin-auto-kemendikbud").addEventListener("click", async () => {
+        const pkg = getAdminWorkspacePackage();
+        if (!pkg || !pkg.questions.length) return;
+        distributePackageWeights(pkg.questions, "kemendikbud");
+        await Storage.set("packages", state.packages);
+        renderAdminQuestions();
+        showToast("Bobot seluruh soal paket ini disetel ke Skala 100 sesuai aturan Kemendikbud (1:2:3)!", "success");
+      });
+
+      $("btn-admin-auto-equal").addEventListener("click", async () => {
+        const pkg = getAdminWorkspacePackage();
+        if (!pkg || !pkg.questions.length) return;
+        distributePackageWeights(pkg.questions, "equal");
+        await Storage.set("packages", state.packages);
+        renderAdminQuestions();
+        showToast("Bobot seluruh soal paket ini dibagi rata ke Total 100!", "success");
+      });
+
       // --- Render Daftar Soal di Dalam Paket Terpilih ---
       function renderAdminQuestions() {
         const pkg = getAdminWorkspacePackage();
@@ -4129,6 +4285,7 @@ function doPost(e) {
         const counts = countQuestionModels(questions);
         $("admin-q-count-badge").textContent = `Total: ${questions.length} Soal`;
         $("admin-q-breakdown-badge").textContent = `${counts.pg} PG • ${counts.pgk} PGK • ${counts.kategori} Kategori (${counts.bs} B/S, ${counts.sts} S/TS)`;
+        updateAdminScoreAuditBar(pkg);
 
         const list = $("admin-questions-list");
         list.innerHTML = "";
@@ -4206,6 +4363,10 @@ function doPost(e) {
                 <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-xs font-bold">${escapeHtml(q.subject || pkg.subject)}</span>
                 <span class="px-2 py-0.5 rounded-md text-xs font-bold ${typeMeta.badgeClass}">${escapeHtml(typeMeta.shortLabel)}</span>
                 <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-extrabold">Kunci: ${escapeHtml(q.answer)}</span>
+                <label class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-indigo-50 border border-indigo-200 text-xs font-extrabold text-indigo-900 ml-auto">
+                  <span>Nilai:</span>
+                  <input type="number" step="0.1" min="0" max="100" value="${q.score ?? 0}" data-idx="${idx}" class="admin-inline-score w-14 px-1 py-0.5 rounded border border-indigo-300 bg-white text-center text-xs font-extrabold text-indigo-950">
+                </label>
               </div>
               ${q.stimulus ? `<p class="text-xs text-slate-500 line-clamp-2 italic">${escapeHtml(q.stimulus)}</p>` : ""}
               <p class="text-sm font-bold text-slate-900">${escapeHtml(q.question)}</p>
@@ -4236,6 +4397,18 @@ function doPost(e) {
             } catch {
               showToast("Gagal memproses gambar.", "error");
             }
+          });
+        });
+
+        // Bind ubah bobot nilai langsung di kartu soal Panel Guru
+        let scoreSaveTimer = null;
+        list.querySelectorAll(".admin-inline-score").forEach((inp) => {
+          inp.addEventListener("input", () => {
+            const idx = Number(inp.dataset.idx);
+            pkg.questions[idx].score = Math.max(0, round1(parseFloat(inp.value) || 0));
+            updateAdminScoreAuditBar(pkg);
+            clearTimeout(scoreSaveTimer);
+            scoreSaveTimer = setTimeout(() => Storage.set("packages", state.packages), 600);
           });
         });
 
@@ -4382,6 +4555,7 @@ function doPost(e) {
           $("edit-q-subject").value = q.subject || pkg.subject;
           $("edit-q-type").value = type;
           $("edit-q-key").value = q.answer || (type === "PG" ? "A" : "");
+          $("edit-q-score").value = q.score ?? 0;
           $("edit-q-stimulus").value = q.stimulus || "";
           $("edit-q-text").value = q.question || "";
           $("edit-q-optA").value = q.options?.A || "";
@@ -4411,6 +4585,8 @@ function doPost(e) {
           $("edit-q-subject").value = pkg.subject;
           $("edit-q-type").value = "PG";
           $("edit-q-key").value = "A";
+          const remW = Math.max(0, round1(100 - getPackageTotalWeight(pkg.questions)));
+          $("edit-q-score").value = remW > 0 ? Math.min(remW, 5) : 2;
           $("edit-q-stimulus").value = "";
           $("edit-q-text").value = "";
           $("edit-q-optA").value = "";
@@ -4449,7 +4625,7 @@ function doPost(e) {
           const file = e.target.files[0];
           if (!file) return;
           try {
-            state.editorOptionImages[k] = await compressImageFile(file, 480, 0.78);
+            state.editorOptionImages[k] = await compressImageFile(file, 360, 0.72);
             $(`edit-q-optImgUrl-${k}`).value = "";
             renderEditorOptionImagePreview(k);
             showToast(`Gambar opsi ${k} berhasil dimuat.`, "success");
@@ -4561,6 +4737,7 @@ function doPost(e) {
           options,
           optionImages,
           answer: key,
+          score: Math.max(0, round1(parseFloat($("edit-q-score").value) || 0)),
           explanation: $("edit-q-explanation").value.trim(),
           image: state.editorImageData || $("edit-q-image-url").value.trim(),
           svg: (idx >= 0 && !state.editorImageData && !$("edit-q-image-url").value.trim())
@@ -4591,6 +4768,7 @@ function doPost(e) {
             "No": 1,
             "Mata Pelajaran": subjName,
             "Tipe": "PG",
+            "Bobot Nilai": 15,
             "Stimulus / Bacaan": subjName === "Matematika"
               ? "Sebuah kebun berbentuk persegi panjang memiliki panjang 15 m dan lebar 8 m."
               : "Pagi hari Rani membantu ibu menyiram tanaman di halaman rumah.",
@@ -4729,10 +4907,13 @@ function doPost(e) {
               answer = rawAnswer.toUpperCase().replace(/\s+/g, "") || "A";
             }
 
+            const rawSc = getVal("bobot", "skor", "nilai");
+            const scNum = rawSc !== "" && !Number.isNaN(Number(rawSc)) ? round1(rawSc) : null;
             imported.push({
               id: Date.now() + i,
               subject: getVal("mata pelajaran", "mapel", "domain") || pkg.subject,
               type,
+              score: scNum,
               stimulus: getVal("stimulus", "bacaan", "wacana"),
               question,
               options,
@@ -4747,6 +4928,9 @@ function doPost(e) {
           if (imported.length === 0) {
             showToast("Tidak ditemukan soal valid pada file Excel. Gunakan Template Excel.", "warning");
           } else {
+            const allNoScore = imported.every((q) => q.score === null);
+            if (allNoScore) distributePackageWeights(imported, "kemendikbud");
+            else imported.forEach((q) => { if (q.score === null) q.score = KEMENDIKBUD_RATIO[q.type] || 1; });
             pkg.questions = imported;
             await Storage.set("packages", state.packages);
             renderAdminQuestions();
@@ -4800,6 +4984,7 @@ function doPost(e) {
           "No": i + 1,
           "Mata Pelajaran": q.subject || pkg.subject,
           "Tipe": normalizeQuestionType(q.type),
+          "Bobot Nilai": q.score ?? 0,
           "Stimulus / Bacaan": q.stimulus || "",
           "Pertanyaan": q.question || "",
           "Opsi A": q.options?.A || "",
@@ -4834,6 +5019,7 @@ function doPost(e) {
           pkg.questions = pkg.subject === "Matematika"
             ? JSON.parse(JSON.stringify(SAMPLE_MTK_QUESTIONS))
             : JSON.parse(JSON.stringify(SAMPLE_BINDO_QUESTIONS));
+          distributePackageWeights(pkg.questions, "kemendikbud");
           await Storage.set("packages", state.packages);
           renderAdminQuestions();
           showToast(`Soal contoh ${pkg.subject} berhasil dimuat ke paket "${pkg.name}".`, "success");
@@ -4908,6 +5094,7 @@ function doPost(e) {
         $("set-shuffle").checked = Boolean(s.shuffleQuestions);
         $("set-show-score").checked = Boolean(s.showScoreToStudent);
         $("set-show-review").checked = s.showReviewToStudent !== false;
+        $("set-partial-category").checked = Boolean(s.partialCategoryScore);
       }
 
       $("btn-save-settings").addEventListener("click", async () => {
@@ -4919,6 +5106,7 @@ function doPost(e) {
         state.settings.shuffleQuestions = $("set-shuffle").checked;
         state.settings.showScoreToStudent = $("set-show-score").checked;
         state.settings.showReviewToStudent = $("set-show-review").checked;
+        state.settings.partialCategoryScore = $("set-partial-category").checked;
 
         await Storage.set("settings", state.settings);
         showToast("Pengaturan ujian berhasil disimpan!", "success");
