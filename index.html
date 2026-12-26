@@ -172,6 +172,14 @@
           </div>
         </div>
 
+        <!-- Indikator Layar Tetap Menyala (Wake Lock) -->
+        <div id="exam-wakelock-badge" class="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-cyan-500/25 border border-cyan-300/40 text-[11px] font-bold" title="Menjaga layar HP tetap menyala saat mengerjakan soal">
+          <svg class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+          <span id="wakelock-status-text">Layar ON</span>
+        </div>
+
         <!-- Indikator Pelanggaran -->
         <div id="exam-violation-badge" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-500/25 border border-emerald-300/40 text-xs font-bold" title="Batas maksimal pelanggaran 3 kali">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -482,8 +490,8 @@
           <div id="exam-stimulus-box" class="hidden p-4 sm:p-5 rounded-2xl bg-indigo-50/50 border-l-4 border-indigo-600 text-slate-700 leading-relaxed whitespace-pre-line"></div>
 
           <!-- Ilustrasi Gambar / SVG (jika ada) -->
-          <div id="exam-image-box" class="hidden flex flex-col items-center">
-            <div id="exam-image-inner" class="max-w-full rounded-2xl border border-slate-200 bg-white p-2 shadow-sm overflow-hidden"></div>
+          <div id="exam-image-box" class="hidden w-full flex flex-col items-center">
+            <div id="exam-image-inner" class="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-2.5 shadow-sm overflow-hidden flex items-center justify-center"></div>
             <span class="text-[11px] text-slate-400 mt-1.5">Klik gambar untuk memperbesar</span>
           </div>
 
@@ -580,6 +588,15 @@
             <div><span class="text-slate-500">Mapel / Paket:</span> <strong id="res-subject-package">-</strong></div>
             <div><span class="text-slate-500">Durasi Pengerjaan:</span> <strong id="res-duration">-</strong></div>
             <div class="sm:col-span-2"><span class="text-slate-500">Status Selesai:</span> <strong id="res-finish-reason">-</strong></div>
+          </div>
+
+          <!-- Ringkasan Penguasaan Materi Siswa -->
+          <div id="res-materi-box" class="hidden p-4 sm:p-5 rounded-2xl bg-indigo-50/60 border border-indigo-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="text-sm font-extrabold text-indigo-950">Analisis Materi: Sudah Dipahami vs Perlu Belajar Lagi</h4>
+              <span class="text-[11px] font-bold text-indigo-700 bg-white px-2.5 py-0.5 rounded-full border border-indigo-200">Standar Tuntas ≥ 75%</span>
+            </div>
+            <div id="res-materi-list" class="space-y-2"></div>
           </div>
 
           <!-- Catatan Pelanggaran (tampil jika ada pelanggaran) -->
@@ -792,6 +809,9 @@
         <button data-tab="history" class="admin-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap">
           4. Riwayat Nilai &amp; Pelanggaran
         </button>
+        <button data-tab="analysis" class="admin-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap">
+          5. Analisis Materi Siswa
+        </button>
       </div>
 
       <!-- Konten Tab -->
@@ -998,6 +1018,18 @@
                 <div>
                   <label for="edit-q-score" class="block text-xs font-bold text-indigo-700 mb-1">Bobot Nilai (Skala 100)</label>
                   <input type="number" id="edit-q-score" step="0.1" min="0" max="100" value="5" class="w-full px-3 py-2 rounded-xl border-2 border-indigo-300 bg-indigo-50/40 text-sm font-extrabold text-indigo-950">
+                </div>
+              </div>
+
+              <!-- Kompetensi & Subkompetensi / Materi (untuk Rekap Analisis) -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label for="edit-q-kompetensi" class="block text-xs font-bold text-slate-600 mb-1">Kompetensi / Domain Materi</label>
+                  <input type="text" id="edit-q-kompetensi" placeholder="Contoh: Pemahaman Tekstual / Bilangan" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm">
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="edit-q-subkompetensi" class="block text-xs font-bold text-slate-600 mb-1">Subkompetensi / Topik Materi Spesifik</label>
+                  <input type="text" id="edit-q-subkompetensi" placeholder="Contoh: Menyimpulkan ide pokok / Luas bangun datar gabungan" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm">
                 </div>
               </div>
 
@@ -1239,6 +1271,14 @@
                 <input type="checkbox" id="set-partial-category" class="w-4 h-4 rounded text-indigo-700">
                 <span>Aktifkan <strong>Skor Parsial (Politomus Kemendikbud)</strong> pada soal PGK Kategori B/S &amp; S/TS (benar sebagian tetap mendapat skor proporsional)</span>
               </label>
+              <label class="flex items-center gap-3 text-sm text-slate-700 cursor-pointer">
+                <input type="checkbox" id="set-keep-awake" class="w-4 h-4 rounded text-indigo-700">
+                <span><strong>Cegah Layar HP Mati Otomatis (Screen Wake Lock)</strong> — menjaga layar HP tetap menyala selama siswa menghitung</span>
+              </label>
+              <label class="flex items-center gap-3 text-sm text-slate-700 cursor-pointer">
+                <input type="checkbox" id="set-tolerate-standby" class="w-4 h-4 rounded text-indigo-700">
+                <span><strong>Toleransi Layar HP Standby</strong> — jika layar HP mati otomatis karena siswa diam menghitung (&ge;15 detik tanpa sentuh layar), tidak dicatat sebagai pelanggaran</span>
+              </label>
             </div>
 
             <div class="pt-3 flex flex-wrap gap-3 justify-between border-t border-slate-200">
@@ -1296,6 +1336,127 @@
           </div>
         </div>
 
+        <!-- TAB 5: REKAP ANALISIS DATA MATERI (DIPAHAMI VS BELUM DIPAHAMI) -->
+        <div id="admin-tab-analysis" class="admin-tab-content hidden space-y-5">
+          <!-- Header & Kontrol Filter -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-extrabold text-slate-900 text-base sm:text-lg">Rekap Analisis Penguasaan Materi Siswa</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Memetakan materi/subkompetensi yang <strong>sudah dipahami</strong> dan yang <strong>belum dipahami (prioritas remedial)</strong> dari seluruh pengerjaan siswa.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="btn-fetch-cloud-analysis" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white text-xs font-extrabold shadow-sm transition flex items-center gap-1.5">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                  <span id="btn-fetch-analysis-label">Tarik Data Kelas dari Google Sheets</span>
+                </button>
+                <button type="button" id="btn-export-analysis-excel" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">
+                  Export Analisis ke Excel (.xlsx)
+                </button>
+              </div>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-100 text-xs">
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">Filter Mata Pelajaran</label>
+                <select id="an-filter-subject" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                  <option value="ALL">Semua Mata Pelajaran</option>
+                  <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+                  <option value="Matematika">Matematika</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">Filter Paket Soal</label>
+                <select id="an-filter-package" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                  <option value="ALL">Semua Paket Soal</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">Filter Kelas</label>
+                <select id="an-filter-class" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                  <option value="ALL">Semua Kelas</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">Batas Tuntas / KKTP (%)</label>
+                <input type="number" id="an-kktp-threshold" value="75" min="40" max="100" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-extrabold text-indigo-800">
+              </div>
+            </div>
+            <div id="an-source-info" class="text-[11px] font-semibold text-slate-500">
+              Sumber data saat ini: Riwayat Lokal Perangkat (klik "Tarik Data Kelas dari Google Sheets" untuk menggabungkan data seluruh HP siswa).
+            </div>
+          </div>
+
+          <!-- 4 Kartu KPI Ringkasan -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <span class="text-[11px] font-bold uppercase text-slate-500">Total Pengerjaan</span>
+              <div id="an-kpi-students" class="text-2xl sm:text-3xl font-extrabold text-indigo-950 mt-1">0</div>
+              <span class="text-[11px] text-slate-500">Siswa / sesi ujian</span>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <span class="text-[11px] font-bold uppercase text-slate-500">Rata-rata Penguasaan</span>
+              <div id="an-kpi-avg" class="text-2xl sm:text-3xl font-extrabold text-blue-700 mt-1">0%</div>
+              <span class="text-[11px] text-slate-500">Rata-rata ketuntasan materi</span>
+            </div>
+            <div class="bg-emerald-50/70 rounded-2xl border border-emerald-200 p-4 shadow-sm">
+              <span class="text-[11px] font-bold uppercase text-emerald-700">Materi Sudah Dipahami</span>
+              <div id="an-kpi-mastered" class="text-2xl sm:text-3xl font-extrabold text-emerald-800 mt-1">0</div>
+              <span class="text-[11px] text-emerald-700">Mencapai KKTP (&ge;75%)</span>
+            </div>
+            <div class="bg-rose-50/70 rounded-2xl border border-rose-200 p-4 shadow-sm">
+              <span class="text-[11px] font-bold uppercase text-rose-700">Materi Belum Dipahami</span>
+              <div id="an-kpi-weak" class="text-2xl sm:text-3xl font-extrabold text-rose-800 mt-1">0</div>
+              <span class="text-[11px] text-rose-700">Prioritas penguatan/remedial</span>
+            </div>
+          </div>
+
+          <!-- Tabel 1: Analisis Penguasaan Per Materi (Diurutkan dari Terlemah -> Terkuat) -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="font-extrabold text-slate-900 text-sm sm:text-base">1. Peta Penguasaan Per Materi / Subkompetensi (Prioritas Remedial di Atas)</h4>
+              <span class="text-[11px] text-slate-500">Hijau: Sudah Dipahami • Kuning: Perlu Penguatan • Merah: Belum Dipahami</span>
+            </div>
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-indigo-950 text-white font-bold">
+                  <tr>
+                    <th class="p-3 w-10 text-center">No</th>
+                    <th class="p-3">Mapel &amp; Kompetensi</th>
+                    <th class="p-3">Materi / Subkompetensi</th>
+                    <th class="p-3 text-center w-24">Benar / Total</th>
+                    <th class="p-3 w-40">Tingkat Penguasaan</th>
+                    <th class="p-3 text-center w-32">Status</th>
+                    <th class="p-3">Siswa Perlu Bimbingan</th>
+                  </tr>
+                </thead>
+                <tbody id="an-materi-tbody" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Tabel 2: Rekap Pemahaman Per Siswa -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+            <h4 class="font-extrabold text-slate-900 text-sm sm:text-base">2. Rekap Pemahaman Materi Per Siswa</h4>
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
+                  <tr>
+                    <th class="p-3">Nama Siswa</th>
+                    <th class="p-3">Kelas</th>
+                    <th class="p-3">Mapel / Paket</th>
+                    <th class="p-3 text-center">Nilai</th>
+                    <th class="p-3 text-emerald-800">Materi Sudah Dipahami</th>
+                    <th class="p-3 text-rose-800">Materi Belum Dipahami</th>
+                  </tr>
+                </thead>
+                <tbody id="an-student-tbody" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
       </div>
 
       <!-- Footer Panel Guru -->
@@ -1330,12 +1491,12 @@
       // =========================================================================
       const GOOGLE_APPS_SCRIPT_CODE = `/**
  * =========================================================================
- * GOOGLE APPS SCRIPT - SIMULASI TKA KELAS 6 SD (LIVE SYNC + GENERATOR API)
+ * GOOGLE APPS SCRIPT v4 - SIMULASI TKA KELAS 6 SD
  * Mendukung:
- * 1. Sinkronisasi Live Bank Soal & Pengaturan (doGet & doPost action: sync_db)
- * 2. Endpoint Otomatis Aplikasi Generator Soal TKA (action: push_from_generator)
- * 3. Rekap Nilai & Pelanggaran Anti-Kecurangan Siswa (Hasil_TKA_Kelas6)
- * 4. Mendukung Gambar pada Pertanyaan & Opsi Jawaban (A, B, C, D)
+ * 1. Sinkronisasi Live Bank Soal & Gambar Aman (CHUNK: Anti-Formula Google Sheets)
+ * 2. Endpoint Otomatis Aplikasi Generator Soal TKA (kompetensi, subkompetensi, score, image, svg)
+ * 3. Rekap Nilai & Pelanggaran Siswa (Hasil_TKA_Kelas6)
+ * 4. Rekap Analisis Penguasaan Materi Kelas (Rekap_Analisis_Materi + action: get_analysis)
  * =========================================================================
  */
 
@@ -1347,7 +1508,9 @@ function readLiveDatabase_(ss) {
   var updatedAt = dbSheet.getRange(1, 2).getValue() || "";
   var lastRow = dbSheet.getLastRow();
   var chunkValues = dbSheet.getRange(2, 1, lastRow - 1, 1).getValues();
-  var fullJson = chunkValues.map(function (r) { return r[0]; }).join("");
+  var fullJson = chunkValues.map(function (r) {
+    return String(r[0] || "").replace(/^CHUNK:/, "");
+  }).join("");
   var parsed = JSON.parse(fullJson);
   return {
     exists: true,
@@ -1372,14 +1535,17 @@ function writeLiveDatabase_(ss, packages, settings, updatedAt) {
     settings: settings || {}
   });
 
-  // Pecah per 40.000 karakter agar aman dari batas 50.000 karakter/sel Google Sheets
-  var chunkSize = 40000;
+  // Pecah per 38.000 karakter + awalan "CHUNK:" & format Teks Polos (@)
+  // agar gambar Base64 yang berawalan +, -, = tidak pernah rusak dianggap rumus oleh Sheets!
+  var chunkSize = 38000;
   var rows = [];
   for (var i = 0; i < jsonString.length; i += chunkSize) {
-    rows.push([jsonString.substring(i, i + chunkSize)]);
+    rows.push(["CHUNK:" + jsonString.substring(i, i + chunkSize)]);
   }
   if (rows.length > 0) {
-    dbSheet.getRange(2, 1, rows.length, 1).setValues(rows);
+    var range = dbSheet.getRange(2, 1, rows.length, 1);
+    range.setNumberFormat("@");
+    range.setValues(rows);
   }
   return ts;
 }
@@ -1390,6 +1556,8 @@ function normalizeQuestionItem_(q, defaultSubject, idx) {
   return {
     id: q.id || (Date.now() + idx),
     subject: q.subject || defaultSubject || "Bahasa Indonesia",
+    kompetensi: q.kompetensi || "",
+    subkompetensi: q.subkompetensi || q.indikator || "",
     type: String(q.type || "PG").toUpperCase(),
     stimulus: q.stimulus || "",
     question: q.question || "",
@@ -1417,9 +1585,63 @@ function normalizeQuestionItem_(q, defaultSubject, idx) {
 function doGet(e) {
   try {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var db = readLiveDatabase_(ss);
     var action = (e && e.parameter && e.parameter.action) ? e.parameter.action : "";
 
+    // Endpoint Rekap Analisis Penguasaan Materi Seluruh Kelas
+    if (action === "get_analysis") {
+      var anSheet = ss.getSheetByName("Rekap_Analisis_Materi");
+      var resSheet = ss.getSheetByName("Hasil_TKA_Kelas6");
+      var topicRows = [];
+      var studentRows = [];
+
+      if (anSheet && anSheet.getLastRow() >= 2) {
+        var vals = anSheet.getRange(2, 1, anSheet.getLastRow() - 1, 11).getValues();
+        vals.forEach(function (r) {
+          topicRows.push({
+            timestamp: String(r[0] || ""),
+            nama: String(r[1] || ""),
+            kelas: String(r[2] || ""),
+            mataPelajaran: String(r[3] || ""),
+            paketUjian: String(r[4] || ""),
+            kompetensi: String(r[5] || ""),
+            subkompetensi: String(r[6] || ""),
+            benar: Number(r[7]) || 0,
+            totalSoal: Number(r[8]) || 0,
+            persen: Number(r[9]) || 0,
+            status: String(r[10] || "")
+          });
+        });
+      }
+
+      if (resSheet && resSheet.getLastRow() >= 2) {
+        var colCount = Math.min(resSheet.getLastColumn(), 17);
+        var sVals = resSheet.getRange(2, 1, resSheet.getLastRow() - 1, colCount).getValues();
+        sVals.forEach(function (r) {
+          if (String(r[1] || "").indexOf("TES KONEKSI") === 0) return;
+          studentRows.push({
+            timestamp: String(r[0] || ""),
+            nama: String(r[1] || ""),
+            kelas: String(r[2] || ""),
+            noAbsen: String(r[3] || ""),
+            mataPelajaran: String(r[4] || ""),
+            paketUjian: String(r[5] || ""),
+            nilai: Number(r[6]) || 0,
+            materiDipahami: colCount >= 16 ? String(r[15] || "") : "",
+            materiBelumDipahami: colCount >= 17 ? String(r[16] || "") : ""
+          });
+        });
+      }
+
+      return ContentService
+        .createTextOutput(JSON.stringify({
+          status: "success",
+          topicRows: topicRows,
+          studentRows: studentRows
+        }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    var db = readLiveDatabase_(ss);
     if (!db.exists) {
       return ContentService
         .createTextOutput(JSON.stringify({ status: "empty", message: "Belum ada database soal live." }))
@@ -1542,7 +1764,7 @@ function doPost(e) {
         .setMimeType(ContentService.MimeType.JSON);
     }
 
-    // 3. SIMPAN NILAI & CATATAN PELANGGARAN SISWA
+    // 3. SIMPAN NILAI, PELANGGARAN & REKAP ANALISIS MATERI SISWA
     var sheetName = "Hasil_TKA_Kelas6";
     var sheet = ss.getSheetByName(sheetName);
 
@@ -1552,7 +1774,8 @@ function doPost(e) {
         "Waktu Submit", "Nama Siswa", "Kelas", "No Absen / NISN",
         "Mata Pelajaran", "Paket Soal", "Nilai Akhir", "Benar", "Salah",
         "Kosong", "Total Soal", "Durasi Pengerjaan", "Status Penyelesaian",
-        "Jumlah Pelanggaran", "Catatan Detail Pelanggaran"
+        "Jumlah Pelanggaran", "Catatan Detail Pelanggaran",
+        "Materi Sudah Dipahami", "Materi Belum Dipahami"
       ];
       sheet.appendRow(headers);
       var headerRange = sheet.getRange(1, 1, 1, headers.length);
@@ -1560,6 +1783,9 @@ function doPost(e) {
       headerRange.setBackground("#1e1b4b");
       headerRange.setFontColor("#ffffff");
       sheet.setFrozenRows(1);
+    } else if (sheet.getLastColumn() < 17) {
+      sheet.getRange(1, 16).setValue("Materi Sudah Dipahami").setFontWeight("bold").setBackground("#1e1b4b").setFontColor("#ffffff");
+      sheet.getRange(1, 17).setValue("Materi Belum Dipahami").setFontWeight("bold").setBackground("#1e1b4b").setFontColor("#ffffff");
     }
 
     sheet.appendRow([
@@ -1577,11 +1803,49 @@ function doPost(e) {
       data.durasiPengerjaan || "-",
       data.statusSelesai || "Normal",
       Number(data.jumlahPelanggaran) || 0,
-      data.detailPelanggaran || "Tidak ada pelanggaran"
+      data.detailPelanggaran || "Tidak ada pelanggaran",
+      data.materiDipahami || "-",
+      data.materiBelumDipahami || "-"
     ]);
 
+    // Simpan Rincian Analisis Per Materi ke Sheet "Rekap_Analisis_Materi"
+    if (Array.isArray(data.materiAnalisis) && data.materiAnalisis.length > 0) {
+      var anSheet = ss.getSheetByName("Rekap_Analisis_Materi");
+      if (!anSheet) {
+        anSheet = ss.insertSheet("Rekap_Analisis_Materi");
+        var anHeaders = [
+          "Waktu Submit", "Nama Siswa", "Kelas", "Mata Pelajaran", "Paket Soal",
+          "Kompetensi / Domain", "Materi / Subkompetensi", "Benar", "Total Soal",
+          "Persentase (%)", "Status Penguasaan"
+        ];
+        anSheet.appendRow(anHeaders);
+        var anRange = anSheet.getRange(1, 1, 1, anHeaders.length);
+        anRange.setFontWeight("bold");
+        anRange.setBackground("#0f766e");
+        anRange.setFontColor("#ffffff");
+        anSheet.setFrozenRows(1);
+      }
+
+      var anRows = data.materiAnalisis.map(function (m) {
+        return [
+          data.timestamp || new Date().toLocaleString("id-ID"),
+          data.nama || "-",
+          data.kelas || "-",
+          data.mataPelajaran || "-",
+          data.paketUjian || "-",
+          m.kompetensi || "-",
+          m.subkompetensi || "-",
+          Number(m.benar) || 0,
+          Number(m.totalSoal) || 0,
+          Number(m.persen) || 0,
+          m.status || "-"
+        ];
+      });
+      anSheet.getRange(anSheet.getLastRow() + 1, 1, anRows.length, 11).setValues(anRows);
+    }
+
     return ContentService
-      .createTextOutput(JSON.stringify({ status: "success", message: "Data nilai tersimpan." }))
+      .createTextOutput(JSON.stringify({ status: "success", message: "Data nilai & analisis materi tersimpan." }))
       .setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
     return ContentService
@@ -1898,6 +2162,8 @@ function doPost(e) {
         {
           id: 101,
           subject: "Bahasa Indonesia",
+          kompetensi: "Pemahaman Tekstual",
+          subkompetensi: "Mengidentifikasi informasi tersurat dalam teks.",
           type: "PG",
           stimulus: "Hutan Mangrove Penjaga Pesisir\n\nHutan mangrove memiliki peran yang sangat penting bagi wilayah pesisir. Akar pohon mangrove yang kuat dan saling menjalin mampu menahan hempasan ombak laut sehingga mencegah terjadinya abrasi atau pengikisan pantai. Selain itu, ekosistem mangrove menjadi tempat berkembang biak berbagai biota laut seperti kepiting, udang, dan ikan-ikan kecil. Oleh karena itu, masyarakat pesisir bersama para pelajar rutin menanam bibit mangrove setiap tahun untuk menjaga kelestarian lingkungan.",
           question: "Berdasarkan teks di atas, mengapa akar pohon mangrove sangat bermanfaat bagi wilayah pesisir?",
@@ -1915,6 +2181,8 @@ function doPost(e) {
         {
           id: 102,
           subject: "Bahasa Indonesia",
+          kompetensi: "Pemahaman Tekstual",
+          subkompetensi: "Mengidentifikasi informasi tersurat dalam teks.",
           type: "PGK",
           stimulus: "Kerja Bakti di Sekolah\n\nPagi itu siswa kelas 6 bergotong royong membersihkan halaman sekolah. Rani dan Edo bertugas menyapu daun kering di bawah pohon mangga. Sementara itu, Siti dan Bagas menata pot bunga di depan ruang perpustakaan. Sebelum pulang, Bu Guru mengingatkan agar seluruh sampah dipilah antara sampah organik dan anorganik supaya mudah diolah kembali.",
           question: "Manakah dua pernyataan yang SESUAI dengan isi bacaan di atas? (Pilih 2 jawaban benar)",
@@ -1932,6 +2200,8 @@ function doPost(e) {
         {
           id: 103,
           subject: "Bahasa Indonesia",
+          kompetensi: "Evaluasi dan Apresiasi",
+          subkompetensi: "Menilai kesesuaian antarunsur dan/atau antarinformasi dalam teks.",
           type: "STS",
           stimulus: "Pojok Baca Kelas 6\n\nSetiap hari Selasa dan Kamis sebelum pelajaran dimulai, siswa kelas 6 mengikuti kegiatan membaca senyap selama 15 menit di pojok baca kelas. Koleksi buku di pojok baca terdiri atas buku cerita rakyat, ensiklopedia sains, dan biografi pahlawan. Setelah selesai membaca, setiap siswa menuliskan judul buku serta satu hikmah singkat pada kartu literasi masing-masing.",
           question: "Berdasarkan bacaan di atas, tentukan apakah setiap pernyataan berikut SESUAI atau TIDAK SESUAI!",
@@ -1949,6 +2219,8 @@ function doPost(e) {
         {
           id: 104,
           subject: "Bahasa Indonesia",
+          kompetensi: "Pemahaman Inferensial",
+          subkompetensi: "Menyimpulkan ide pokok dan informasi teks informasi.",
           type: "BS",
           stimulus: "Hemat Energi Listrik di Rumah\n\nEnergi listrik sebagian besar masih dihasilkan dari pembangkit berbahan bakar fosil seperti batu bara. Mematikan lampu di siang hari, mencabut pengisi daya ponsel yang tidak digunakan, serta memanfaatkan pencahayaan alami dari jendela merupakan kebiasaan sederhana yang sangat membantu menghemat energi listrik sekaligus mengurangi emisi karbon.",
           question: "Berdasarkan bacaan di atas, tentukan apakah setiap pernyataan berikut BENAR atau SALAH!",
@@ -1969,6 +2241,8 @@ function doPost(e) {
         {
           id: 201,
           subject: "Matematika",
+          kompetensi: "Data dan Peluang",
+          subkompetensi: "Menentukan rata-rata (mean) dari diagram batang.",
           type: "PG",
           stimulus: "Perhatikan diagram batang hasil panen ikan bandeng dari tambak desa selama empat bulan berikut ini!",
           question: "Berapakah rata-rata hasil panen ikan bandeng per bulan selama 4 bulan tersebut?",
@@ -1986,6 +2260,8 @@ function doPost(e) {
         {
           id: 202,
           subject: "Matematika",
+          kompetensi: "Geometri dan Pengukuran",
+          subkompetensi: "Menghitung luas bangun datar gabungan.",
           type: "PG",
           stimulus: "Perhatikan gambar denah taman sekolah yang terdiri dari bangun persegi panjang (Taman Bunga) dan segitiga siku-siku (Kolam) di bawah ini!",
           question: "Berapakah luas seluruh area taman sekolah (Taman Bunga + Kolam) tersebut?",
@@ -2003,6 +2279,8 @@ function doPost(e) {
         {
           id: 203,
           subject: "Matematika",
+          kompetensi: "Data dan Peluang",
+          subkompetensi: "Membaca dan menafsirkan data pada diagram batang.",
           type: "BS",
           stimulus: "Perhatikan kembali data hasil panen ikan bandeng tambak desa pada diagram batang berikut ini!",
           question: "Tentukan apakah setiap pernyataan matematika mengenai hasil panen di bawah ini BENAR atau SALAH!",
@@ -2020,6 +2298,8 @@ function doPost(e) {
         {
           id: 204,
           subject: "Matematika",
+          kompetensi: "Bilangan",
+          subkompetensi: "Menyelesaikan masalah persentase dalam kehidupan sehari-hari.",
           type: "PGK",
           stimulus: "Perpustakaan SD Nusantara baru saja menerima bantuan 120 buku cerita baru. Sebanyak 25% buku diletakkan di pojok baca kelas 6, sedangkan sisanya disimpan di rak utama perpustakaan.",
           question: "Manakah dua pernyataan matematika yang BENAR berdasarkan data di atas? (Pilih 2 jawaban benar)",
@@ -2074,8 +2354,10 @@ function doPost(e) {
         showScoreToStudent: true,
         showReviewToStudent: true,
         partialCategoryScore: false,
+        keepScreenAwake: true,
+        tolerateIdleStandby: true,
         adminPin: "123456",
-        appsScriptUrl: "https://script.google.com/macros/s/AKfycbyrClWAflMUG1maM5rtsypplxFfmHg0G_2cbQ_Pv6USzYYhLeasNILJLQFuagx0WH3aIg/exec"
+        appsScriptUrl: "PASTE_URL_WEB_APP_APPS_SCRIPT_ANDA_DI_SINI"
       };
 
       // =========================================================================
@@ -2337,6 +2619,9 @@ function doPost(e) {
         violations: [],
         lastViolationTs: 0,
         violationGraceUntil: 0,
+        lastUserInteractionTs: Date.now(),
+        wakeLockSentinel: null,
+        cloudAnalysisData: null,
         lastSubmissionPayload: null,
         reviewItems: [],
         reviewFilter: "ALL",
@@ -2430,7 +2715,7 @@ function doPost(e) {
         ta.remove();
       }
 
-      function compressImageFile(file, maxWidth = 600, quality = 0.74) {
+      function compressImageFile(file, maxWidth = 600, quality = 0.72) {
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = (e) => {
@@ -2449,9 +2734,8 @@ function doPost(e) {
               ctx.fillStyle = "#ffffff";
               ctx.fillRect(0, 0, width, height);
               ctx.drawImage(img, 0, 0, width, height);
-              let out = canvas.toDataURL("image/webp", quality);
-              if (!out.startsWith("data:image/webp")) out = canvas.toDataURL("image/jpeg", quality);
-              resolve(out);
+              // Gunakan JPEG agar 100% kompatibel di semua HP Android & iPhone (termasuk Safari lama)
+              resolve(canvas.toDataURL("image/jpeg", quality));
             };
             img.onerror = reject;
             img.src = e.target.result;
@@ -2459,6 +2743,70 @@ function doPost(e) {
           reader.onerror = reject;
           reader.readAsDataURL(file);
         });
+      }
+
+      /** Normalisasi URL gambar (termasuk link share Google Drive -> direct image URL) */
+      function normalizeImageUrl(rawUrl) {
+        const s = String(rawUrl || "").trim();
+        if (!s) return "";
+        if (s.startsWith("data:image/")) return s;
+        const gdMatch = s.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+        if (gdMatch) return `https://lh3.googleusercontent.com/d/${gdMatch[1]}`;
+        const gdOpenMatch = s.match(/drive\.google\.com\/(?:open|uc)\?.*id=([a-zA-Z0-9_-]+)/);
+        if (gdOpenMatch) return `https://lh3.googleusercontent.com/d/${gdOpenMatch[1]}`;
+        return s;
+      }
+
+      /** Pastikan elemen SVG selalu tampil proporsional & tidak mengecil jadi 0px */
+      function styleSvgInside(container, maxHeightPx = 300) {
+        if (!container) return;
+        const svgEl = container.querySelector("svg");
+        if (svgEl) {
+          svgEl.style.width = "100%";
+          svgEl.style.height = "auto";
+          svgEl.style.maxHeight = `${maxHeightPx}px`;
+          svgEl.style.display = "block";
+          svgEl.style.margin = "0 auto";
+        }
+      }
+
+      function isMobileDevice() {
+        return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || "")
+          || (navigator.maxTouchPoints > 1 && window.innerWidth <= 1024);
+      }
+
+      /** Screen Wake Lock API: Menjaga layar HP tetap ON selama mengerjakan ujian */
+      async function requestExamWakeLock() {
+        const badge = $("exam-wakelock-badge");
+        const txt = $("wakelock-status-text");
+        if (state.settings.keepScreenAwake === false) {
+          if (badge) badge.classList.add("hidden");
+          return;
+        }
+        if ("wakeLock" in navigator && navigator.wakeLock && navigator.wakeLock.request) {
+          try {
+            if (state.wakeLockSentinel) return;
+            state.wakeLockSentinel = await navigator.wakeLock.request("screen");
+            if (badge) {
+              badge.classList.remove("hidden");
+              badge.classList.add("flex");
+            }
+            if (txt) txt.textContent = "Layar ON";
+            state.wakeLockSentinel.addEventListener("release", () => {
+              state.wakeLockSentinel = null;
+            });
+          } catch {
+            // Browser menolak sementara (misal baterai kritis atau tab tidak aktif)
+            if (txt) txt.textContent = "Layar Normal";
+          }
+        }
+      }
+
+      async function releaseExamWakeLock() {
+        if (state.wakeLockSentinel) {
+          try { await state.wakeLockSentinel.release(); } catch {}
+          state.wakeLockSentinel = null;
+        }
       }
 
       function formatTimeMMSS(totalSec) {
@@ -2788,7 +3136,8 @@ function doPost(e) {
         state.currentIndex = 0;
         state.violations = [];
         state.lastViolationTs = 0;
-        state.violationGraceUntil = Date.now() + 2000;
+        state.violationGraceUntil = Date.now() + 2500;
+        state.lastUserInteractionTs = Date.now();
         state.remainingSeconds = Math.max(1, Number(pkg.durationMinutes) || 45) * 60;
         state.examStartTime = Date.now();
         state.examActive = true;
@@ -2799,6 +3148,7 @@ function doPost(e) {
         updateViolationBadge();
 
         switchView("exam");
+        requestExamWakeLock();
         renderCurrentQuestion();
         startTimer();
       }
@@ -2862,11 +3212,12 @@ function doPost(e) {
         imgInner.onclick = null;
         imgInner.classList.remove("cursor-zoom-in");
 
-        if (q.image && q.image.trim()) {
+        const cleanImgUrl = normalizeImageUrl(q.image);
+        if (cleanImgUrl) {
           const img = document.createElement("img");
-          img.src = q.image;
+          img.src = cleanImgUrl;
           img.alt = `Ilustrasi Soal ${state.currentIndex + 1}`;
-          img.className = "max-h-72 w-auto object-contain rounded-xl cursor-zoom-in mx-auto";
+          img.className = "max-h-72 max-w-full w-auto object-contain rounded-xl cursor-zoom-in mx-auto block";
           img.onerror = () => {
             img.src = "https://placehold.co/500x260/e2e8f0/475569?text=Gambar+Tidak+Dapat+Dimuat";
           };
@@ -2875,6 +3226,7 @@ function doPost(e) {
           imgBox.classList.remove("hidden");
         } else if (q.svg && q.svg.trim()) {
           imgInner.innerHTML = q.svg;
+          styleSvgInside(imgInner, 300);
           imgInner.classList.add("cursor-zoom-in");
           imgInner.onclick = () => openImageZoom(q.svg);
           imgBox.classList.remove("hidden");
@@ -2938,7 +3290,7 @@ function doPost(e) {
 
         activeKeys.forEach((letter) => {
           const text = (q.options && q.options[letter]) ? String(q.options[letter]).trim() : "";
-          const optImg = (q.optionImages && q.optionImages[letter]) ? String(q.optionImages[letter]).trim() : "";
+          const optImg = normalizeImageUrl(q.optionImages && q.optionImages[letter]);
           const isSelected = isPGK
             ? Array.isArray(currentAns) && currentAns.includes(letter)
             : currentAns === letter;
@@ -3043,7 +3395,7 @@ function doPost(e) {
 
         activeKeys.forEach((letter, rowIdx) => {
           const text = (q.options && q.options[letter]) ? String(q.options[letter]).trim() : "";
-          const optImg = (q.optionImages && q.optionImages[letter]) ? String(q.optionImages[letter]).trim() : "";
+          const optImg = normalizeImageUrl(q.optionImages && q.optionImages[letter]);
           const selectedVal = currentMap[letter] || "";
           const isPos = selectedVal === labels.positive;
           const isNeg = selectedVal === labels.negative;
@@ -3145,7 +3497,9 @@ function doPost(e) {
       }
 
       function openImageZoom(htmlContent) {
-        $("zoom-image-container").innerHTML = htmlContent;
+        const zc = $("zoom-image-container");
+        zc.innerHTML = htmlContent;
+        styleSvgInside(zc, 540);
         $("modal-image-zoom").classList.remove("hidden");
       }
 
@@ -3325,20 +3679,60 @@ function doPost(e) {
         await enterFullscreen();
       });
 
+      // Catat interaksi terakhir siswa & pastikan Wake Lock tetap aktif saat menyentuh layar
+      ["touchstart", "mousedown", "keydown", "scroll"].forEach((evName) => {
+        document.addEventListener(evName, () => {
+          if (state.examActive) {
+            state.lastUserInteractionTs = Date.now();
+            if (!state.wakeLockSentinel && state.settings.keepScreenAwake !== false) {
+              requestExamWakeLock();
+            }
+          }
+        }, { passive: true });
+      });
+
+      let standbyDetectedFlag = false;
+
       document.addEventListener("visibilitychange", () => {
-        if (state.examActive && document.hidden) {
+        if (!state.examActive) return;
+
+        if (document.hidden) {
+          const idleMs = Date.now() - state.lastUserInteractionTs;
+          const allowStandbyTolerance = state.settings.tolerateIdleStandby !== false;
+          // Jika di HP dan siswa sudah diam >= 15 detik (sedang menghitung) lalu layar otomatis redup/standby,
+          // JANGAN catat sebagai pelanggaran!
+          if (isMobileDevice() && allowStandbyTolerance && idleMs >= 15000) {
+            standbyDetectedFlag = true;
+            return;
+          }
           recordViolation("Berpindah tab browser atau meminimalkan jendela");
+        } else {
+          // Kembali ke halaman ujian: aktifkan lagi Wake Lock agar layar tetap ON
+          requestExamWakeLock();
+          if (standbyDetectedFlag) {
+            standbyDetectedFlag = false;
+            state.lastUserInteractionTs = Date.now();
+            state.violationGraceUntil = Date.now() + 2500;
+            showToast("Layar HP sempat standby saat menghitung — tidak dicatat sebagai pelanggaran.", "info");
+          }
         }
       });
 
       window.addEventListener("blur", () => {
-        if (state.examActive) {
-          recordViolation("Meninggalkan jendela ujian / membuka aplikasi lain");
-        }
+        if (!state.examActive) return;
+        // Pada HP/tablet, popup notifikasi/keyboard/redup layar memicu blur tanpa pindah tab.
+        // Di HP kita andalkan visibilitychange agar tidak terjadi pelanggaran palsu.
+        if (isMobileDevice()) return;
+        recordViolation("Meninggalkan jendela ujian / membuka aplikasi lain");
       });
 
       document.addEventListener("fullscreenchange", () => {
-        if (state.examActive && !isFullscreen()) {
+        if (!state.examActive) return;
+        if (!isFullscreen()) {
+          // Di HP, bangun dari standby atau rotasi layar sering keluar fullscreen otomatis
+          if (isMobileDevice() && state.settings.tolerateIdleStandby !== false) {
+            return;
+          }
           recordViolation("Keluar dari mode Layar Penuh (Full Screen)");
         }
       });
@@ -3378,6 +3772,7 @@ function doPost(e) {
         if (!state.examActive) return;
         state.examActive = false;
         clearInterval(state.timerInterval);
+        releaseExamWakeLock();
 
         $("modal-violation").classList.add("hidden");
         $("drawer-question-list").classList.add("hidden");
@@ -3473,6 +3868,36 @@ function doPost(e) {
         state.reviewItems = reviewItems;
         state.reviewFilter = "ALL";
 
+        // Hitung Rekap Analisis Penguasaan Materi (Per Kompetensi & Subkompetensi)
+        const topicMap = new Map();
+        reviewItems.forEach((it) => {
+          const q = it.question;
+          const komp = String(q.kompetensi || q.subject || (pkg ? pkg.subject : "Umum")).trim() || "Umum";
+          const sub = String(q.subkompetensi || q.indikator || `Materi ${komp}`).trim() || `Materi ${komp}`;
+          const key = `${komp}|||${sub}`;
+          if (!topicMap.has(key)) {
+            topicMap.set(key, { kompetensi: komp, subkompetensi: sub, benar: 0, totalSoal: 0 });
+          }
+          const rec = topicMap.get(key);
+          rec.totalSoal += 1;
+          if (it.status === "CORRECT") rec.benar += 1;
+        });
+
+        const materiAnalisis = Array.from(topicMap.values()).map((m) => {
+          const persen = m.totalSoal > 0 ? Math.round((m.benar / m.totalSoal) * 100) : 0;
+          const status = persen >= 75 ? "Sudah Dipahami" : persen >= 50 ? "Perlu Penguatan" : "Belum Dipahami";
+          return { ...m, persen, status };
+        });
+
+        const materiDipahami = materiAnalisis
+          .filter((m) => m.persen >= 75)
+          .map((m) => `${m.subkompetensi} (${m.persen}%)`)
+          .join("; ") || "-";
+        const materiBelumDipahami = materiAnalisis
+          .filter((m) => m.persen < 75)
+          .map((m) => `${m.subkompetensi} (${m.persen}%)`)
+          .join("; ") || "Semua materi sudah dipahami";
+
         const nilai = hasCustomWeights
           ? round1(totalEarnedScore)
           : (totalSoal > 0 ? Math.round((benar / totalSoal) * 100) : 0);
@@ -3498,6 +3923,9 @@ function doPost(e) {
           statusSelesai,
           jumlahPelanggaran: state.violations.length,
           detailPelanggaran,
+          materiAnalisis,
+          materiDipahami,
+          materiBelumDipahami,
           synced: false
         };
 
@@ -3546,6 +3974,41 @@ function doPost(e) {
           vBox.classList.remove("hidden");
         } else {
           vBox.classList.add("hidden");
+        }
+
+        // Tampilkan Ringkasan Penguasaan Materi untuk Siswa (bila skor ditampilkan)
+        const mBox = $("res-materi-box");
+        const mList = $("res-materi-list");
+        if (state.settings.showScoreToStudent && Array.isArray(p.materiAnalisis) && p.materiAnalisis.length > 0) {
+          mList.innerHTML = p.materiAnalisis
+            .slice()
+            .sort((a, b) => a.persen - b.persen)
+            .map((m) => {
+              const cls = m.persen >= 75
+                ? { bg: "bg-emerald-50 border-emerald-200", bar: "bg-emerald-500", badge: "bg-emerald-600 text-white", label: "Sudah Dipahami ✓" }
+                : m.persen >= 50
+                ? { bg: "bg-amber-50 border-amber-200", bar: "bg-amber-500", badge: "bg-amber-400 text-slate-950", label: "Perlu Penguatan" }
+                : { bg: "bg-rose-50 border-rose-200", bar: "bg-rose-500", badge: "bg-rose-600 text-white", label: "Perlu Belajar Lagi" };
+              return `
+                <div class="p-3 rounded-xl border ${cls.bg} space-y-1.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 block">${escapeHtml(m.kompetensi)}</span>
+                      <span class="text-xs sm:text-sm font-bold text-slate-900">${escapeHtml(m.subkompetensi)}</span>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <span class="text-xs font-extrabold text-slate-700">${m.benar}/${m.totalSoal} (${m.persen}%)</span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${cls.badge}">${cls.label}</span>
+                    </div>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-white/80 overflow-hidden">
+                    <div class="h-full ${cls.bar}" style="width:${m.persen}%"></div>
+                  </div>
+                </div>`;
+            }).join("");
+          mBox.classList.remove("hidden");
+        } else {
+          mBox.classList.add("hidden");
         }
 
         // Pengaturan Menu Pembahasan Soal
@@ -3646,13 +4109,14 @@ function doPost(e) {
           }
 
           // Gambar / SVG Soal
-          if (q.image && q.image.trim()) {
+          const revImgUrl = normalizeImageUrl(q.image);
+          if (revImgUrl) {
             const imgWrap = document.createElement("div");
             imgWrap.className = "flex justify-center";
             const img = document.createElement("img");
-            img.src = q.image;
+            img.src = revImgUrl;
             img.alt = `Gambar Soal ${idx + 1}`;
-            img.className = "max-h-56 w-auto object-contain rounded-xl border border-slate-200 p-1 bg-white cursor-zoom-in";
+            img.className = "max-h-56 max-w-full w-auto object-contain rounded-xl border border-slate-200 p-1 bg-white cursor-zoom-in";
             img.onclick = () => openImageZoom(`<img src="${img.src}" class="max-h-[78vh] w-auto object-contain rounded-xl">`);
             imgWrap.appendChild(img);
             body.appendChild(imgWrap);
@@ -3660,8 +4124,9 @@ function doPost(e) {
             const svgWrap = document.createElement("div");
             svgWrap.className = "flex justify-center";
             const svgInner = document.createElement("div");
-            svgInner.className = "max-w-md w-full rounded-xl border border-slate-200 p-1.5 bg-white cursor-zoom-in";
+            svgInner.className = "max-w-lg w-full rounded-xl border border-slate-200 p-2 bg-white cursor-zoom-in";
             svgInner.innerHTML = q.svg;
+            styleSvgInside(svgInner, 260);
             svgInner.onclick = () => openImageZoom(q.svg);
             svgWrap.appendChild(svgInner);
             body.appendChild(svgWrap);
@@ -3944,6 +4409,7 @@ function doPost(e) {
             c.classList.toggle("hidden", c.id !== `admin-tab-${target}`);
           });
           if (target === "history") renderAdminHistory();
+          if (target === "analysis") renderAdminAnalysis();
           if (target === "packages" && !state.adminSelectedPackageId) renderAdminPackagesList();
         });
       });
@@ -4553,6 +5019,8 @@ function doPost(e) {
           const type = normalizeQuestionType(q.type);
           $("editor-title").textContent = `Edit Soal Nomor ${idx + 1} (${pkg.name})`;
           $("edit-q-subject").value = q.subject || pkg.subject;
+          $("edit-q-kompetensi").value = q.kompetensi || "";
+          $("edit-q-subkompetensi").value = q.subkompetensi || "";
           $("edit-q-type").value = type;
           $("edit-q-key").value = q.answer || (type === "PG" ? "A" : "");
           $("edit-q-score").value = q.score ?? 0;
@@ -4583,6 +5051,8 @@ function doPost(e) {
         } else {
           $("editor-title").textContent = `Tambah Soal Baru ke Paket: ${pkg.name}`;
           $("edit-q-subject").value = pkg.subject;
+          $("edit-q-kompetensi").value = "";
+          $("edit-q-subkompetensi").value = "";
           $("edit-q-type").value = "PG";
           $("edit-q-key").value = "A";
           const remW = Math.max(0, round1(100 - getPackageTotalWeight(pkg.questions)));
@@ -4731,6 +5201,8 @@ function doPost(e) {
         const newQ = {
           id: idx >= 0 ? pkg.questions[idx].id : Date.now(),
           subject: $("edit-q-subject").value.trim() || pkg.subject,
+          kompetensi: $("edit-q-kompetensi").value.trim(),
+          subkompetensi: $("edit-q-subkompetensi").value.trim(),
           type,
           stimulus: $("edit-q-stimulus").value.trim(),
           question: questionText,
@@ -4911,7 +5383,9 @@ function doPost(e) {
             const scNum = rawSc !== "" && !Number.isNaN(Number(rawSc)) ? round1(rawSc) : null;
             imported.push({
               id: Date.now() + i,
-              subject: getVal("mata pelajaran", "mapel", "domain") || pkg.subject,
+              subject: getVal("mata pelajaran", "mapel") || pkg.subject,
+              kompetensi: getVal("kompetensi", "domain") || "",
+              subkompetensi: getVal("subkompetensi", "indikator", "materi") || "",
               type,
               score: scNum,
               stimulus: getVal("stimulus", "bacaan", "wacana"),
@@ -4983,6 +5457,8 @@ function doPost(e) {
         const rows = pkg.questions.map((q, i) => ({
           "No": i + 1,
           "Mata Pelajaran": q.subject || pkg.subject,
+          "Kompetensi": q.kompetensi || "",
+          "Subkompetensi / Materi": q.subkompetensi || "",
           "Tipe": normalizeQuestionType(q.type),
           "Bobot Nilai": q.score ?? 0,
           "Stimulus / Bacaan": q.stimulus || "",
@@ -5095,6 +5571,8 @@ function doPost(e) {
         $("set-show-score").checked = Boolean(s.showScoreToStudent);
         $("set-show-review").checked = s.showReviewToStudent !== false;
         $("set-partial-category").checked = Boolean(s.partialCategoryScore);
+        $("set-keep-awake").checked = s.keepScreenAwake !== false;
+        $("set-tolerate-standby").checked = s.tolerateIdleStandby !== false;
       }
 
       $("btn-save-settings").addEventListener("click", async () => {
@@ -5107,6 +5585,8 @@ function doPost(e) {
         state.settings.showScoreToStudent = $("set-show-score").checked;
         state.settings.showReviewToStudent = $("set-show-review").checked;
         state.settings.partialCategoryScore = $("set-partial-category").checked;
+        state.settings.keepScreenAwake = $("set-keep-awake").checked;
+        state.settings.tolerateIdleStandby = $("set-tolerate-standby").checked;
 
         await Storage.set("settings", state.settings);
         showToast("Pengaturan ujian berhasil disimpan!", "success");
@@ -5269,6 +5749,293 @@ function doPost(e) {
           renderAdminHistory();
           showToast("Riwayat nilai lokal telah dikosongkan.", "info");
         }
+      });
+
+      // =========================================================================
+      // 12B. TAB 5: REKAP ANALISIS DATA MATERI (LOKAL + GOOGLE SHEETS KELAS)
+      // =========================================================================
+      function getAnalysisDataset() {
+        // Jika guru sudah menarik data kelas dari Google Sheets, gunakan data Cloud tersebut.
+        // Jika belum, gunakan riwayat lokal perangkat.
+        if (state.cloudAnalysisData && Array.isArray(state.cloudAnalysisData.topicRows)) {
+          return {
+            source: "cloud",
+            topicRows: state.cloudAnalysisData.topicRows,
+            studentRows: state.cloudAnalysisData.studentRows || []
+          };
+        }
+
+        const topicRows = [];
+        const studentRows = [];
+        (state.history || []).forEach((h) => {
+          studentRows.push({
+            timestamp: h.timestamp || "",
+            nama: h.nama || "-",
+            kelas: h.kelas || "-",
+            noAbsen: h.noAbsen || "-",
+            mataPelajaran: h.mataPelajaran || "-",
+            paketUjian: h.paketUjian || "-",
+            nilai: Number(h.nilai) || 0,
+            materiDipahami: h.materiDipahami || "-",
+            materiBelumDipahami: h.materiBelumDipahami || "-"
+          });
+          if (Array.isArray(h.materiAnalisis)) {
+            h.materiAnalisis.forEach((m) => {
+              topicRows.push({
+                timestamp: h.timestamp || "",
+                nama: h.nama || "-",
+                kelas: h.kelas || "-",
+                mataPelajaran: h.mataPelajaran || "-",
+                paketUjian: h.paketUjian || "-",
+                kompetensi: m.kompetensi || "-",
+                subkompetensi: m.subkompetensi || "-",
+                benar: Number(m.benar) || 0,
+                totalSoal: Number(m.totalSoal) || 0,
+                persen: Number(m.persen) || 0,
+                status: m.status || "-"
+              });
+            });
+          }
+        });
+        return { source: "local", topicRows, studentRows };
+      }
+
+      function populateAnalysisFilters(topicRows, studentRows) {
+        const pkgSel = $("an-filter-package");
+        const clsSel = $("an-filter-class");
+        const curPkg = pkgSel.value || "ALL";
+        const curCls = clsSel.value || "ALL";
+
+        const pkgSet = new Set();
+        const clsSet = new Set();
+        topicRows.forEach((r) => {
+          if (r.paketUjian) pkgSet.add(r.paketUjian);
+          if (r.kelas) clsSet.add(r.kelas);
+        });
+        studentRows.forEach((r) => {
+          if (r.paketUjian) pkgSet.add(r.paketUjian);
+          if (r.kelas) clsSet.add(r.kelas);
+        });
+
+        pkgSel.innerHTML = `<option value="ALL">Semua Paket Soal</option>` +
+          Array.from(pkgSet).sort().map((p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
+        clsSel.innerHTML = `<option value="ALL">Semua Kelas</option>` +
+          Array.from(clsSet).sort().map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+
+        if (pkgSet.has(curPkg)) pkgSel.value = curPkg;
+        if (clsSet.has(curCls)) clsSel.value = curCls;
+      }
+
+      function computeFilteredAnalysis() {
+        const ds = getAnalysisDataset();
+        populateAnalysisFilters(ds.topicRows, ds.studentRows);
+
+        const fSubj = $("an-filter-subject").value;
+        const fPkg = $("an-filter-package").value;
+        const fCls = $("an-filter-class").value;
+        const kktp = Math.min(100, Math.max(40, parseInt($("an-kktp-threshold").value, 10) || 75));
+
+        const matchRow = (r) =>
+          (fSubj === "ALL" || r.mataPelajaran === fSubj) &&
+          (fPkg === "ALL" || r.paketUjian === fPkg) &&
+          (fCls === "ALL" || r.kelas === fCls);
+
+        const filteredTopics = ds.topicRows.filter(matchRow);
+        const filteredStudents = ds.studentRows.filter(matchRow);
+
+        // Agregasi per (mataPelajaran, kompetensi, subkompetensi)
+        const aggMap = new Map();
+        filteredTopics.forEach((r) => {
+          const key = `${r.mataPelajaran}|||${r.kompetensi}|||${r.subkompetensi}`;
+          if (!aggMap.has(key)) {
+            aggMap.set(key, {
+              mataPelajaran: r.mataPelajaran,
+              kompetensi: r.kompetensi,
+              subkompetensi: r.subkompetensi,
+              totalBenar: 0,
+              totalSoal: 0,
+              weakStudents: new Set()
+            });
+          }
+          const rec = aggMap.get(key);
+          rec.totalBenar += Number(r.benar) || 0;
+          rec.totalSoal += Number(r.totalSoal) || 0;
+          const pctStudent = (Number(r.totalSoal) > 0) ? Math.round((Number(r.benar) / Number(r.totalSoal)) * 100) : Number(r.persen) || 0;
+          if (pctStudent < kktp && r.nama) {
+            rec.weakStudents.add(`${r.nama} (${pctStudent}%)`);
+          }
+        });
+
+        const materiSummary = Array.from(aggMap.values()).map((a) => {
+          const persen = a.totalSoal > 0 ? Math.round((a.totalBenar / a.totalSoal) * 100) : 0;
+          const status = persen >= kktp
+            ? "Sudah Dipahami"
+            : persen >= Math.max(40, kktp - 25)
+            ? "Perlu Penguatan"
+            : "Belum Dipahami";
+          return {
+            mataPelajaran: a.mataPelajaran,
+            kompetensi: a.kompetensi,
+            subkompetensi: a.subkompetensi,
+            totalBenar: a.totalBenar,
+            totalSoal: a.totalSoal,
+            persen,
+            status,
+            weakStudents: Array.from(a.weakStudents)
+          };
+        }).sort((a, b) => a.persen - b.persen); // Terlemah di paling atas (prioritas remedial)
+
+        return { source: ds.source, kktp, materiSummary, filteredStudents };
+      }
+
+      function renderAdminAnalysis() {
+        const { source, kktp, materiSummary, filteredStudents } = computeFilteredAnalysis();
+
+        $("an-source-info").textContent = source === "cloud"
+          ? `Sumber data: Google Sheets Kelas (${filteredStudents.length} pengerjaan siswa, ${materiSummary.length} materi terpetakan).`
+          : `Sumber data: Riwayat Lokal Perangkat (${filteredStudents.length} pengerjaan). Klik "Tarik Data Kelas dari Google Sheets" untuk menggabungkan data semua HP siswa.`;
+
+        const masteredCnt = materiSummary.filter((m) => m.persen >= kktp).length;
+        const weakCnt = materiSummary.filter((m) => m.persen < kktp).length;
+        const avgPct = materiSummary.length > 0
+          ? Math.round(materiSummary.reduce((acc, m) => acc + m.persen, 0) / materiSummary.length)
+          : 0;
+
+        $("an-kpi-students").textContent = filteredStudents.length;
+        $("an-kpi-avg").textContent = `${avgPct}%`;
+        $("an-kpi-mastered").textContent = masteredCnt;
+        $("an-kpi-weak").textContent = weakCnt;
+
+        // Render Tabel 1: Per Materi
+        const mBody = $("an-materi-tbody");
+        if (materiSummary.length === 0) {
+          mBody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">Belum ada data analisis materi. Data otomatis tercatat setelah siswa menyelesaikan ujian pada versi terbaru ini.</td></tr>`;
+        } else {
+          mBody.innerHTML = materiSummary.map((m, i) => {
+            const stStyle = m.persen >= kktp
+              ? { bar: "bg-emerald-500", badge: "bg-emerald-100 text-emerald-800 border-emerald-200" }
+              : m.persen >= Math.max(40, kktp - 25)
+              ? { bar: "bg-amber-500", badge: "bg-amber-100 text-amber-900 border-amber-200" }
+              : { bar: "bg-rose-500", badge: "bg-rose-100 text-rose-800 border-rose-200" };
+            const weakHtml = m.weakStudents.length > 0
+              ? escapeHtml(m.weakStudents.join(", "))
+              : `<span class="text-emerald-700 font-semibold">Semua tuntas ✓</span>`;
+            return `
+              <tr class="hover:bg-slate-50">
+                <td class="p-3 text-center font-bold">${i + 1}</td>
+                <td class="p-3">
+                  <div class="font-extrabold text-indigo-900">${escapeHtml(m.mataPelajaran)}</div>
+                  <div class="text-[11px] text-slate-500">${escapeHtml(m.kompetensi)}</div>
+                </td>
+                <td class="p-3 font-semibold text-slate-800">${escapeHtml(m.subkompetensi)}</td>
+                <td class="p-3 text-center font-bold">${m.totalBenar} / ${m.totalSoal}</td>
+                <td class="p-3">
+                  <div class="flex items-center gap-2">
+                    <div class="flex-1 h-2 rounded-full bg-slate-200 overflow-hidden">
+                      <div class="h-full ${stStyle.bar}" style="width:${m.persen}%"></div>
+                    </div>
+                    <span class="font-extrabold text-slate-800 w-9 text-right">${m.persen}%</span>
+                  </div>
+                </td>
+                <td class="p-3 text-center">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${stStyle.badge}">${escapeHtml(m.status)}</span>
+                </td>
+                <td class="p-3 text-[11px] text-slate-700 max-w-xs">${weakHtml}</td>
+              </tr>`;
+          }).join("");
+        }
+
+        // Render Tabel 2: Per Siswa
+        const sBody = $("an-student-tbody");
+        if (filteredStudents.length === 0) {
+          sBody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada data siswa pada filter ini.</td></tr>`;
+        } else {
+          sBody.innerHTML = filteredStudents.map((s) => `
+            <tr class="hover:bg-slate-50">
+              <td class="p-3 font-bold text-slate-900">${escapeHtml(s.nama)}</td>
+              <td class="p-3 text-slate-600">${escapeHtml(s.kelas)}</td>
+              <td class="p-3">
+                <div class="font-bold text-slate-800">${escapeHtml(s.mataPelajaran)}</div>
+                <div class="text-[11px] text-slate-500">${escapeHtml(s.paketUjian)}</div>
+              </td>
+              <td class="p-3 text-center font-extrabold text-indigo-800 text-sm">${s.nilai}</td>
+              <td class="p-3 text-[11px] text-emerald-800">${escapeHtml(s.materiDipahami || "-")}</td>
+              <td class="p-3 text-[11px] text-rose-800">${escapeHtml(s.materiBelumDipahami || "-")}</td>
+            </tr>`).join("");
+        }
+      }
+
+      $("btn-fetch-cloud-analysis").addEventListener("click", async () => {
+        const url = getActiveCloudUrl();
+        if (!url) {
+          showToast("Atur URL Google Apps Script terlebih dahulu di Tab 2.", "warning");
+          return;
+        }
+        const lbl = $("btn-fetch-analysis-label");
+        lbl.textContent = "Mengambil data kelas...";
+        try {
+          const sep = url.includes("?") ? "&" : "?";
+          const res = await fetch(`${url}${sep}action=get_analysis&t=${Date.now()}`, { method: "GET", redirect: "follow" });
+          const data = await res.json();
+          if (data && data.status === "success") {
+            state.cloudAnalysisData = {
+              topicRows: data.topicRows || [],
+              studentRows: data.studentRows || []
+            };
+            renderAdminAnalysis();
+            showToast(`Berhasil menarik data ${data.studentRows?.length || 0} siswa dari Google Sheets!`, "success");
+          } else {
+            throw new Error(data?.message || "Respon tidak valid");
+          }
+        } catch (err) {
+          showToast(`Gagal menarik data analisis kelas: ${err.message}. Pastikan Code.gs sudah di-update & Deploy versi baru.`, "error");
+        } finally {
+          lbl.textContent = "Tarik Data Kelas dari Google Sheets";
+        }
+      });
+
+      ["an-filter-subject", "an-filter-package", "an-filter-class", "an-kktp-threshold"].forEach((id) => {
+        $(id).addEventListener("change", renderAdminAnalysis);
+      });
+
+      $("btn-export-analysis-excel").addEventListener("click", () => {
+        if (typeof XLSX === "undefined") {
+          showToast("Library Excel belum termuat.", "error");
+          return;
+        }
+        const { kktp, materiSummary, filteredStudents } = computeFilteredAnalysis();
+        if (materiSummary.length === 0 && filteredStudents.length === 0) {
+          showToast("Belum ada data analisis untuk diekspor.", "warning");
+          return;
+        }
+        const wb = XLSX.utils.book_new();
+        const rowsMateri = materiSummary.map((m, i) => ({
+          "No": i + 1,
+          "Mata Pelajaran": m.mataPelajaran,
+          "Kompetensi / Domain": m.kompetensi,
+          "Materi / Subkompetensi": m.subkompetensi,
+          "Total Benar": m.totalBenar,
+          "Total Soal": m.totalSoal,
+          "Penguasaan (%)": m.persen,
+          "Batas KKTP (%)": kktp,
+          "Status": m.status,
+          "Siswa Perlu Bimbingan": m.weakStudents.join(", ") || "Semua tuntas"
+        }));
+        const rowsSiswa = filteredStudents.map((s, i) => ({
+          "No": i + 1,
+          "Waktu": s.timestamp,
+          "Nama Siswa": s.nama,
+          "Kelas": s.kelas,
+          "Mata Pelajaran": s.mataPelajaran,
+          "Paket Soal": s.paketUjian,
+          "Nilai Akhir": s.nilai,
+          "Materi Sudah Dipahami": s.materiDipahami || "-",
+          "Materi Belum Dipahami": s.materiBelumDipahami || "-"
+        }));
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rowsMateri), "Analisis_Per_Materi");
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rowsSiswa), "Analisis_Per_Siswa");
+        XLSX.writeFile(wb, "Rekap_Analisis_Materi_TKA_Kelas6.xlsx");
+        showToast("Rekap Analisis Materi berhasil diekspor ke Excel!", "success");
       });
 
       // =========================================================================
